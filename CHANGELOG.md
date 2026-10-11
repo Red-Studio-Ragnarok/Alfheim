@@ -21,7 +21,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
     - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
     - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 9.2.0
     - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.2
-    - Updated to [Gradle](https://gradle.org) 9.4.1
+    - Updated to [Gradle](https://gradle.org) 9.9.3
 
 ## [1.6](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.4..1.5) - 2025-06-23
 
