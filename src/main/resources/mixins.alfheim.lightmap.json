@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.redstudio.alfheim.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "mixins.alfheim.refmap.json",
+  "client": [
+    "client.BlockPackedLightmapMixin"
+  ]
+}

@@ -24,12 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import static dev.redstudio.alfheim.Alfheim.FLAG_COUNT;
 
+/// Priority 1001 makes this mixin apply after any mixin at priority 1000 that merges into the same methods.
+/// Mixin refuses to inject into a method merged at the same priority, so this must be strictly higher.
+///
 /// @author Luna Mira Lage (Desoroxxx)
 /// @author kappa-maintainer
 /// @author embeddedt
 /// @author Angeline (@jellysquid)
 /// @since 1.0
-@Mixin(Chunk.class)
+@Mixin(value = Chunk.class, priority = 1001)
 public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineProvider {
 
 	@Final
@@ -247,8 +250,11 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 	/// Redirects the construction of the ExtendedBlockStorage in [#setBlockState(BlockPos,IBlockState)].
 	/// We need to initialize the skylight data for the constructed section as soon as possible.
 	///
+	/// The targets are listed twice on purpose. Some environments only have the vanilla setBlockState. Others have a bridge$setBlockState, which some mods add and call in its place.
+	/// Mixin applies the redirect to whichever of the two exists, so the code works with or without such a mod. The same applies to the other redirects and modifiers below.
+	///
 	/// @author Angeline (@jellysquid)
-	@Redirect(method = "setBlockState", at = @At(value = "NEW", args = "class=net/minecraft/world/chunk/storage/ExtendedBlockStorage"), expect = 0)
+	@Redirect(method = {"setBlockState", "bridge$setBlockState"}, at = @At(value = "NEW", args = "class=net/minecraft/world/chunk/storage/ExtendedBlockStorage"), expect = 0)
 	private ExtendedBlockStorage setBlockStateCreateSectionVanilla(final int y, final boolean hasSkyLight) {
 		final ExtendedBlockStorage extendedBlockStorage = new ExtendedBlockStorage(y, hasSkyLight);
 
@@ -261,15 +267,24 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 	///
 	/// @author Luna Mira Lage (Desoroxxx)
 	/// @author Angeline (@jellysquid)
-	@ModifyVariable(method = "setBlockState", at = @At(value = "STORE", ordinal = 1), name = "flag")
+	@ModifyVariable(method = "setBlockState", at = @At(value = "STORE", ordinal = 1), name = "flag", require = 0, expect = 0)
 	private boolean preventGenerateSkylightMap(final boolean original) {
+		return false;
+	}
+
+	/// Same as [#preventGenerateSkylightMap(boolean)], for the bridge$setBlockState method that some mods add in place of setBlockState.
+	///
+	/// The flag is selected by slot index 13, where it sits in that method in SpongeForge 7.5.0, the case this was checked against.
+	/// It is optional (require = 0): when the bridge does not exist, the vanilla variant above is used instead.
+	@ModifyVariable(method = "bridge$setBlockState", at = @At(value = "STORE", ordinal = 0), index = 13, require = 0, expect = 0)
+	private boolean preventGenerateSkylightMapBridge(final boolean original) {
 		return false;
 	}
 
 	/// Prevent propagateSkylightOcclusion from being called.
 	///
 	/// @author embeddedt
-	@Redirect(method = "setBlockState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/Chunk;propagateSkylightOcclusion(II)V"))
+	@Redirect(method = {"setBlockState", "bridge$setBlockState"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/Chunk;propagateSkylightOcclusion(II)V"))
 	private void doPropagateSkylight(final Chunk chunk, final int x, final int z) {
 		/* No-op, we don't want skylight propagated */
 	}
@@ -277,7 +292,7 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 	/// Prevent [Chunk#getLightFor] from being called.
 	///
 	/// @author embeddedt
-	@Redirect(method = "setBlockState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/Chunk;getLightFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I"))
+	@Redirect(method = {"setBlockState", "bridge$setBlockState"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/Chunk;getLightFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I"))
 	private int fakeGetLightFor(final Chunk chunk, final EnumSkyBlock lightType, final BlockPos blockPos) {
 		return 0;
 	}

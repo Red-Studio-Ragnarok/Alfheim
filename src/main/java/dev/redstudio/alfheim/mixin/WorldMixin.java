@@ -15,6 +15,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /// @author Luna Mira Lage (Desoroxxx)
 /// @author Angeline (@jellysquid)
@@ -39,12 +42,15 @@ public abstract class WorldMixin implements ILightingEngineProvider, ILightLevel
 	public abstract IBlockState getBlockState(final BlockPos blockPos);
 
 	/// @reason Redirect to our lighting engine.
+	///
+	/// This is an injection that cancels the call at its head, instead of an overwrite. The original body stays in place, so a @Redirect that another mod places on it keeps working.
+	///
 	/// @author Luna Mira Lage (Desoroxxx)
-	@Overwrite
-	public boolean checkLightFor(final EnumSkyBlock lightType, final BlockPos blockPos) {
+	@Inject(method = "checkLightFor", at = @At("HEAD"), cancellable = true)
+	private void alfheim$checkLightFor(final EnumSkyBlock lightType, final BlockPos blockPos, final CallbackInfoReturnable<Boolean> callbackInfo) {
 		getAlfheim$lightingEngine().scheduleLightUpdate(lightType, blockPos);
 
-		return true;
+		callbackInfo.setReturnValue(true);
 	}
 
 	/// @reason Redirect to our lighting engine.
