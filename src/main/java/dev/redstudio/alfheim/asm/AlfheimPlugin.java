@@ -45,7 +45,7 @@ public final class AlfheimPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader
 
 	@Override
 	public List<String> getMixinConfigs() {
-		return ImmutableList.of("mixins." + ID + ".json", "mixins." + ID + ".lightmap.json");
+		return ImmutableList.of("mixins." + ID + ".json");
 	}
 
 	@Override
@@ -53,28 +53,9 @@ public final class AlfheimPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader
 		switch (mixinConfig) {
 			case "mixins." + ID + ".json":
 				return !isCubicChunksInstalled();
-			case "mixins." + ID + ".lightmap.json":
-				return !isNothiriumInstalled();
 			default:
 				return true;
 		}
-	}
-
-	/// Checks if Nothirium is installed.
-	///
-	/// This runs before mods are loaded, so Loader.isModLoaded cannot be used. The class checked is a plain interface, which loads no Minecraft class early.
-	///
-	/// Alfheim behaves the same whether or not Nothirium is present: this only chooses which copy of an identical method is applied.
-	///
-	/// @return True if Nothirium is installed, false otherwise.
-	public static boolean isNothiriumInstalled() {
-		try {
-			Class.forName("meldexun.nothirium.util.function.ObjInt2IntFunction");
-		} catch (final ClassNotFoundException ignored) {
-			return false;
-		}
-
-		return true;
 	}
 
 	/// Checks if Cubic Chunks is installed.
