@@ -101,9 +101,15 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 
 	/// Callback injected into the Chunk ctor to cache a reference to the lighting engine from the world.
 	///
+	/// A chunk built without a world, such as a probe chunk that another mod creates to check its reflection targets, has no lighting engine to cache.
+	/// It is never lit, so the reference is left null in that case.
+	///
 	/// @author Angeline (@jellysquid)
 	@Inject(method = "<init>*", at = @At("RETURN"))
 	private void onConstructed(final CallbackInfo callbackInfo) {
+		if (world == null)
+			return;
+
 		alfheim$lightingEngine = ((ILightingEngineProvider) world).getAlfheim$lightingEngine();
 	}
 
