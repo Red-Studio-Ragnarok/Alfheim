@@ -7,7 +7,7 @@ plugins {
 	id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
 	id("com.gtnewhorizons.retrofuturagradle") version "2.0.6"
 	id("com.github.gmazzo.buildconfig") version "6.1.2"
-	id("io.freefair.lombok") version "9.2.0"
+	id("io.freefair.lombok") version "9.8.3"
 }
 
 group = "dev.redstudio"
