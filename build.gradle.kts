@@ -14,7 +14,6 @@ group = "dev.redstudio"
 version = "1.6" // Versioning must follow Ragnarök versioning convention: https://github.com/Red-Studio-Ragnarok/Commons/blob/main/Ragnar%C3%B6k%20Versioning%20Convention.md
 
 val id = project.name.lowercase()
-val plugin = "${project.group}.${id}.asm.${project.name}Plugin"
 
 val redCoreVersion = "0.7.1"
 
@@ -23,7 +22,7 @@ val mixinBooterVersion = "12.6"
 minecraft {
 	mcVersion = "1.12.2"
 	username = "Desoroxxx"
-	extraRunJvmArguments = listOf("-Dforge.logging.console.level=debug", "-Dfml.coreMods.load=${plugin}", "-Dmixin.hotSwap=true", "-Dmixin.checks.mixininterfaces=true", "-Dmixin.debug.export=true")
+	extraRunJvmArguments = listOf("-Dforge.logging.console.level=debug")
 }
 
 repositories {
@@ -41,6 +40,7 @@ repositories {
 		name = "Cleanroom"
 		url = uri("https://maven.cleanroommc.com")
 		content {
+			includeGroup("com.cleanroommc")
 			includeGroup("zone.rong")
 		}
 	}
@@ -64,17 +64,11 @@ dependencies {
 	compileOnly(rfg.deobf("curse.maven:dynamic-lights-227874:2563244"))
 	compileOnly(rfg.deobf("curse.maven:fluidlogged-api-485654:3697254")) // Earliest support version (v1.7)
 
-	annotationProcessor("org.ow2.asm:asm-debug-all:5.2")
-	annotationProcessor("com.google.guava:guava:32.1.2-jre")
-	annotationProcessor("com.google.code.gson:gson:2.8.9")
-
-	val mixinBooter: String = modUtils.enableMixins("zone.rong:mixinbooter:$mixinBooterVersion", "mixins.${id}.refmap.json") as String
-	api(mixinBooter) {
+	val mixinBooter: String = modUtils.enableMixins("zone.rong:mixinbooter:$mixinBooterVersion") as String
+	implementation(mixinBooter) {
 		isTransitive = false
 	}
-	annotationProcessor(mixinBooter) {
-		isTransitive = false
-	}
+	annotationProcessor(mixinBooter)
 }
 
 buildConfig {
@@ -139,9 +133,7 @@ tasks {
 			attributes(
 				"ModSide" to "BOTH",
 				"FMLAT" to "${id}_at.cfg",
-				"FMLCorePlugin" to plugin,
-				"FMLCorePluginContainsFMLMod" to "true",
-				"ForceLoadAsMod" to "true"
+				"MixinConnector" to "${project.group}.${id}.${project.name}"
 			)
 		}
 	}

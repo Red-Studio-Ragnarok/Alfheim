@@ -25,6 +25,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 - Updated `gradle.properties` to enable configuration cache and make use of compact object headers (also stopped using ZGC)
 - Added `gradlew`, and `gradle.bat` to `idea` excluded dirs
+- Switched to `IMixinConnector` for mixin loading and blocking
 - Updated dependencies:
     - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 6.1.2
     - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
