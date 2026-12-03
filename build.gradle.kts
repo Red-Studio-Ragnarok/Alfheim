@@ -16,9 +16,9 @@ version = "1.6" // Versioning must follow Ragnarök versioning convention: https
 val id = project.name.lowercase()
 val plugin = "${project.group}.${id}.asm.${project.name}Plugin"
 
-val redCoreVersion = "1.8-1.12-" + "0.6"
+val redCoreVersion = "0.7.1"
 
-val mixinBooterVersion = "10.6"
+val mixinBooterVersion = "12.6"
 
 minecraft {
 	mcVersion = "1.12.2"
@@ -59,7 +59,7 @@ repositories {
 }
 
 dependencies {
-	implementation("dev.redstudio:Red-Core-MC:$redCoreVersion")
+	implementation("dev.redstudio:Red-Core-MC:1.8-1.12-$redCoreVersion")
 
 	compileOnly(rfg.deobf("curse.maven:dynamic-lights-227874:2563244"))
 	compileOnly(rfg.deobf("curse.maven:fluidlogged-api-485654:3697254")) // Earliest support version (v1.7)
