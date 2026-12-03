@@ -17,7 +17,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 - Updated `gradle.properties` to enable configuration cache and make use of compact object headers (also stopped using ZGC)
 - Added `gradlew`, and `gradle.bat` to `idea` excluded dirs
 - Updated dependencies:
-    - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 6.0.9
+    - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 6.1.2
     - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
     - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 9.2.0
     - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.6
