@@ -16,6 +16,10 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 - Now requires MixinBooter 12.6 and up
 - Now requires Red Core 7.1 and up
 
+### Fixed
+
+- Fixed lighting issues with stairs [#13](https://github.com/Red-Studio-Ragnarok/Alfheim/issues/13)
+
 ### Internal
 
 
