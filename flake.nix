@@ -19,25 +19,27 @@
       javaToolchains = [gradleJdk gameJdk];
     };
 
-    gradleTasks = [
-      "runClient"
-      "runServer"
-      "runObfClient"
-      "runObfServer"
-      "runVanillaClient"
-      "runVanillaServer"
-    ];
+    runTasks = {
+      runClient = "runClient";
+      runServer = "runServer";
+      runObfuscatedClient = "runObfClient";
+      runObfuscatedServer = "runObfServer";
+      runVanillaClient = "runVanillaClient";
+      runVanillaServer = "runVanillaServer";
+    };
 
-    runCommands = lib.genAttrs gradleTasks (
-      task:
-        pkgs.writeShellApplication {
-          name = task;
-          runtimeInputs = [gradle pkgs.ov];
-          text = ''
-            gradle --console=colored ${task} 2>&1 | ov -f -w=f
-          '';
-        }
-    );
+    runCommands =
+      lib.mapAttrs (
+        name: task:
+          pkgs.writeShellApplication {
+            inherit name;
+            runtimeInputs = [gradle pkgs.ov];
+            text = ''
+              gradle --console=colored ${task} 2>&1 | ov -f -w=f
+            '';
+          }
+      )
+      runTasks;
   in {
     devShells.${system}.default = pkgs.mkShellNoCC {
       name = "Alfheim";
