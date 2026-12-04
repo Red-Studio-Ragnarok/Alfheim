@@ -64,7 +64,7 @@ dependencies {
 	compileOnly(rfg.deobf("curse.maven:dynamic-lights-227874:2563244"))
 	compileOnly(rfg.deobf("curse.maven:fluidlogged-api-485654:3697254")) // Earliest support version (v1.7)
 
-	val mixinBooter: String = modUtils.enableMixins("zone.rong:mixinbooter:$mixinBooterVersion") as String
+	val mixinBooter: String = modUtils.enableMixins("zone.rong:mixinbooter:$mixinBooterVersion", "mixins.${id}.refmap.json") as String
 	implementation(mixinBooter) {
 		isTransitive = false
 	}
