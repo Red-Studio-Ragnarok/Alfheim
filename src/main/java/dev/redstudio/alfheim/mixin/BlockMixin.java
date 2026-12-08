@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 /// @author Luna Mira Lage (Desoroxxx)
@@ -33,12 +34,14 @@ public abstract class BlockMixin implements ILitBlock {
 	@Deprecated
 	public abstract int getLightValue(final IBlockState blockState);
 
-	/// @reason Part of non-full block lighting fix
+	/// Part of non-full block lighting fix.
+	///
+	/// Injected at the head and cancelled rather than overwritten, so this does not conflict with Nothirium, which overwrites the same method with an identical implementation.
 	/// @author Luna Mira Lage (Desoroxxx)
-	@Overwrite
+	@Inject(method = "getPackedLightmapCoords", at = @At("HEAD"), cancellable = true)
 	@SideOnly(Side.CLIENT)
-	public int getPackedLightmapCoords(final IBlockState blockState, final IBlockAccess source, final BlockPos blockPos) {
-		return source.getCombinedLight(blockPos, blockState.getLightValue(source, blockPos));
+	private void alfheim$getPackedLightmapCoords(final IBlockState blockState, final IBlockAccess source, final BlockPos blockPos, final CallbackInfoReturnable<Integer> callbackInfo) {
+		callbackInfo.setReturnValue(source.getCombinedLight(blockPos, blockState.getLightValue(source, blockPos)));
 	}
 
 	@Inject(method = "registerBlocks", at = @At(value = "FIELD", target = "Lnet/minecraft/block/Block;useNeighborBrightness:Z", ordinal = 1, shift = At.Shift.BEFORE), locals = LocalCapture.CAPTURE_FAILHARD)

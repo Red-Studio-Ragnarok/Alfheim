@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /// @author Luna Mira Lage (Desoroxxx)
 /// @author Angeline (@jellysquid)
 /// @since 1.0
-@Mixin(ChunkProviderServer.class)
+@Mixin(value = ChunkProviderServer.class, priority = 1001)
 public abstract class ChunkProviderServerMixin {
 
 	@Shadow
@@ -28,11 +28,13 @@ public abstract class ChunkProviderServerMixin {
 		((ILightingEngineProvider) world).getAlfheim$lightingEngine().processLightUpdates();
 	}
 
-	/// Injects a callback into the start of the tick() method after the save checks to process all pending light updates.
+	/// Injects a callback at the start of the tick() method to process all pending light updates.
 	/// This is not necessarily required, but we don't want our work queues getting too large.
 	///
+	/// It targets the head rather than the Set.isEmpty() call used before. Some mods overwrite tick() and remove that call, which makes the old injection point disappear. HEAD is always present.
+	///
 	/// @author Angeline (@jellysquid)
-	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Ljava/util/Set;isEmpty()Z", shift = At.Shift.AFTER))
+	@Inject(method = "tick", at = @At("HEAD"))
 	private void onTick(final CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
 		((ILightingEngineProvider) world).getAlfheim$lightingEngine().processLightUpdates();
 	}
