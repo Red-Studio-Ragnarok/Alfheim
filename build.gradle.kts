@@ -143,6 +143,12 @@ tasks {
 
 		options.isFork = true
 		options.forkOptions.jvmArgs = listOf("-Xmx4G", "-XX:+UseStringDeduplication")
+
+		doLast {
+			layout.buildDirectory.get().asFile.walk()
+				.filter { it.name == "mixins.${id}.refmap.json" }
+				.forEach { it.writeText(it.readText().replace("{,1}:", ":")) }
+		}
 	}
 }
 
