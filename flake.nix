@@ -1,7 +1,7 @@
 {
   description = "Alfheim is a lighting engine replacement for Minecraft, optimized for performance and fixing many bugs";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
   outputs = {
     self,
