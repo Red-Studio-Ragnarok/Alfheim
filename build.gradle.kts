@@ -17,7 +17,7 @@ val id = project.name.lowercase()
 
 val redCoreVersion = "0.7.1"
 
-val mixinBooterVersion = "12.6"
+val mixinBooterVersion = "12.7"
 
 minecraft {
 	mcVersion = "1.12.2"

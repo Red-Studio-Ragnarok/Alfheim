@@ -13,7 +13,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 ### Changed
 
-- Now requires MixinBooter 12.6 and up
+- Now requires MixinBooter 12.7 and up
 - Now requires Red Core 7.1 and up
 - `CAPTURE_FAILEXCEPTION` -> `CAPTURE_FAILHARD` in `BlockMixin` making the Mixin thinner and actually fail at compilation
 - Stopped deduplicating the queues, costed way more than it saved, this should mean a lot of things are faster
@@ -34,7 +34,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
     - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
     - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 9.8.3
     - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.6
-    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.6
+    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.7
     - Updated to [Red Core](https://www.curseforge.com/minecraft/mc-mods/red-core) 0.7.1
     - Updated to [Gradle](https://gradle.org) 9.9.4
 
