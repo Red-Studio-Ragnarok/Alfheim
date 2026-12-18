@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio-Ragnarok/Commons/blob/main/Ragnar%C3%B6k%20Versioning%20Convention.md).
 
-## [Unreleased](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.6...main)
+## [Unreleased](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.7..main)
+
+## [1.7](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.6..1.7) - 2026-12-18
 
 ### Added
 
@@ -40,7 +42,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
     - Updated to [Red Core](https://www.curseforge.com/minecraft/mc-mods/red-core) 0.7.1
     - Updated to [Gradle](https://gradle.org) 9.9.4
 
-## [1.6](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.4..1.5) - 2025-06-23
+## [1.6](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.5..1.6) - 2025-06-23
 
 ### Added
 
