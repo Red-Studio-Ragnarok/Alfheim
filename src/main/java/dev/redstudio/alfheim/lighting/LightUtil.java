@@ -2,7 +2,9 @@ package dev.redstudio.alfheim.lighting;
 
 import atomicstryker.dynamiclights.client.DynamicLights;
 import git.jbredwards.fluidlogged_api.api.util.FluidState;
+import net.minecraft.block.BlockSlab;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.chunk.Chunk;
@@ -15,13 +17,28 @@ import static dev.redstudio.alfheim.Alfheim.IS_FLUIDLOGGED_API_LOADED;
 /// @since 1.0
 public final class LightUtil {
 
-	public static int getLightOpacityForPos(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos, final Chunk chunk) {
+	public static int getLightOpacityForPos(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos, final Chunk chunk, final EnumFacing facing) {
+		final int blockOpacity = getLightOpacity(blockState, blockAccess, blockPos, facing);
+
 		if (IS_FLUIDLOGGED_API_LOADED) {
 			final int fluidStateOpacity = FluidState.getFromProvider(chunk, blockPos).getState().getLightOpacity(blockAccess, blockPos);
-			return Math.max(fluidStateOpacity, blockState.getLightOpacity(blockAccess, blockPos));
+			return Math.max(fluidStateOpacity, blockOpacity);
 		} else {
-			return blockState.getLightOpacity(blockAccess, blockPos);
+			return blockOpacity;
 		}
+	}
+
+	private static int getLightOpacity(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos, final EnumFacing facing) {
+		if (blockState.getBlock() instanceof BlockSlab && !blockState.isFullCube()) {
+			if (facing.getAxis() != EnumFacing.Axis.Y)
+				return 0;
+
+			final EnumFacing openSide = blockState.getValue(BlockSlab.HALF) == BlockSlab.EnumBlockHalf.TOP ? EnumFacing.DOWN : EnumFacing.UP;
+
+			return facing == openSide ? 0 : 255;
+		}
+
+		return blockState.getLightOpacity(blockAccess, blockPos);
 	}
 
 	public static int getLightValueForPos(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos, final Chunk chunk) {

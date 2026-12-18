@@ -271,23 +271,17 @@ public final class LightingEngine {
 					continue;
 
 				final IBlockState blockState = currentChunk.getBlockState(currentPos);
-				final byte luminosity = getCursorLuminosity(blockState, lightType, currentChunk);
-				final byte opacity; // If luminosity is high enough, opacity is irrelevant
-
-				if (luminosity >= MAX_LIGHT_LEVEL - 1) {
-					opacity = 1;
-				} else {
-					opacity = getPosOpacity(currentPos, blockState, currentChunk);
-				}
+				final byte luminosity = getLuminosity(blockState, currentPos, currentChunk, lightType);
 
 				// Only darken neighbors if we indeed became darker
-				if (calculateNewLightFromCursor(luminosity, opacity, lightType) < currentLight) {
+				if (calculateNewLightFromCursor(luminosity, blockState, lightType) < currentLight) {
 					// Need to calculate new light value from neighbors IGNORING neighbors which are scheduled for darkening
 					byte newLight = luminosity;
 
 					fetchNeighborDataFromCursor(lightType);
 
-					for (final NeighborInfo neighborInfo : neighborInfos) {
+					for (int i = 0; i < neighborInfos.length; ++i) {
+						final NeighborInfo neighborInfo = neighborInfos[i];
 						final Chunk neighborChunk = neighborInfo.chunk;
 
 						if (neighborChunk == null)
@@ -299,12 +293,14 @@ public final class LightingEngine {
 							continue;
 
 						final MutableBlockPos neighborPos = neighborInfo.mutableBlockPos;
+						final IBlockState neighborState = neighborChunk.getBlockState(neighborPos);
+						final byte crossing = getCrossingOpacity(currentPos, blockState, currentChunk, neighborPos, neighborState, neighborChunk, EnumFacing.VALUES[i], lightType);
 
-						if (currentLight - getPosOpacity(neighborPos, neighborChunk.getBlockState(neighborPos), neighborChunk) >= neighborLight) /*Schedule neighbor for darkening if we possibly light it*/ {
+						if (currentLight - crossing >= neighborLight) /*Schedule neighbor for darkening if we possibly light it*/ {
 							enqueueDarkening(neighborPos, neighborInfo.key, neighborLight, neighborChunk, lightType);
 						} else /*Only use for new light calculation if not*/ {
 							// If we can't darken the neighbor, no one else can (because of processing order) -> safe to let us be illuminated by it
-							newLight = (byte) Math.max(newLight, neighborLight - opacity);
+							newLight = (byte) Math.max(newLight, neighborLight - crossing);
 						}
 					}
 
@@ -385,34 +381,45 @@ public final class LightingEngine {
 		}
 	}
 
+	private byte getLuminosity(final IBlockState state, final BlockPos blockPos, final Chunk chunk, final EnumSkyBlock lightType) {
+		if (lightType == EnumSkyBlock.SKY)
+			return chunk.canSeeSky(blockPos) ? (byte) EnumSkyBlock.SKY.defaultLightValue : 0;
+
+		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightValueForPos(state, world, blockPos, chunk), 0, MAX_LIGHT_LEVEL);
+	}
+
+	private byte getCrossingOpacity(final BlockPos sourcePos, final IBlockState sourceState, final Chunk sourceChunk, final BlockPos targetPos, final IBlockState targetState, final Chunk targetChunk, final EnumFacing direction, final EnumSkyBlock lightType) {
+		final byte sourceOpacity = getPosOpacity(sourcePos, sourceState, sourceChunk, direction, lightType);
+		final byte targetOpacity = getPosOpacity(targetPos, targetState, targetChunk, direction.getOpposite(), lightType);
+
+		return (byte) Math.max(sourceOpacity, targetOpacity);
+	}
+
 	private byte calculateNewLightFromCursor(final EnumSkyBlock lightType) {
 		final IBlockState blockState = currentChunk.getBlockState(currentPos);
 
-		final byte luminosity = getCursorLuminosity(blockState, lightType, currentChunk);
-		final byte opacity;
-
-		if (luminosity >= MAX_LIGHT_LEVEL - 1) {
-			opacity = 1;
-		} else {
-			opacity = getPosOpacity(currentPos, blockState, currentChunk);
-		}
-
-		return calculateNewLightFromCursor(luminosity, opacity, lightType);
+		return calculateNewLightFromCursor(getLuminosity(blockState, currentPos, currentChunk, lightType), blockState, lightType);
 	}
 
-	private byte calculateNewLightFromCursor(final byte luminosity, final byte opacity, final EnumSkyBlock lightType) {
-		if (luminosity >= MAX_LIGHT_LEVEL - opacity)
+	private byte calculateNewLightFromCursor(final byte luminosity, final IBlockState blockState, final EnumSkyBlock lightType) {
+		if (luminosity >= MAX_LIGHT_LEVEL - 1)
 			return luminosity;
 
 		byte newLight = luminosity;
 
 		fetchNeighborDataFromCursor(lightType);
 
-		for (final NeighborInfo neighborInfo : neighborInfos) {
-			if (neighborInfo.chunk == null)
+		for (int i = 0; i < neighborInfos.length; ++i) {
+			final NeighborInfo neighborInfo = neighborInfos[i];
+			final Chunk neighborChunk = neighborInfo.chunk;
+
+			if (neighborChunk == null)
 				continue;
 
-			newLight = (byte) Math.max(neighborInfo.light - opacity, newLight);
+			final MutableBlockPos neighborPos = neighborInfo.mutableBlockPos;
+			final byte crossing = getCrossingOpacity(currentPos, blockState, currentChunk, neighborPos, neighborChunk.getBlockState(neighborPos), neighborChunk, EnumFacing.VALUES[i], lightType);
+
+			newLight = (byte) Math.max(neighborInfo.light - crossing, newLight);
 		}
 
 		return newLight;
@@ -421,15 +428,17 @@ public final class LightingEngine {
 	private void spreadLightFromCursor(final byte currentLight, final EnumSkyBlock lightType) {
 		fetchNeighborDataFromCursor(lightType);
 
-		for (final NeighborInfo neighborInfo : neighborInfos) {
+		final IBlockState blockState = currentChunk.getBlockState(currentPos);
+		for (int i = 0; i < neighborInfos.length; ++i) {
+			final NeighborInfo neighborInfo = neighborInfos[i];
 			final Chunk neighborChunk = neighborInfo.chunk;
 
 			if (neighborChunk == null || currentLight < neighborInfo.light)
 				continue;
 
 			final BlockPos neighborBlockPos = neighborInfo.mutableBlockPos;
-
-			final byte newLight = (byte) (currentLight - getPosOpacity(neighborBlockPos, neighborChunk.getBlockState(neighborBlockPos), neighborChunk));
+			final byte crossing = getCrossingOpacity(currentPos, blockState, currentChunk, neighborBlockPos, neighborChunk.getBlockState(neighborBlockPos), neighborChunk, EnumFacing.VALUES[i], lightType);
+			final byte newLight = (byte) (currentLight - crossing);
 
 			if (newLight > neighborInfo.light)
 				enqueueBrightening(neighborBlockPos, neighborInfo.key, newLight, neighborChunk, lightType);
@@ -491,16 +500,11 @@ public final class LightingEngine {
 		return ((IChunkLightingData) currentChunk).alfheim$getCachedLightFor(lightType, currentPos);
 	}
 
-	/// Calculates the luminosity for [#currentPos], taking into account the light type
-	private byte getCursorLuminosity(final IBlockState state, final EnumSkyBlock lightType, final Chunk chunk) {
-		if (lightType == EnumSkyBlock.SKY)
-			return currentChunk.canSeeSky(currentPos) ? (byte) EnumSkyBlock.SKY.defaultLightValue : 0;
+	private byte getPosOpacity(final BlockPos blockPos, final IBlockState blockState, final Chunk chunk, final EnumFacing facing, final EnumSkyBlock lightType) {
+		if (getLuminosity(blockState, blockPos, chunk, lightType) >= MAX_LIGHT_LEVEL - 1)
+			return 1;
 
-		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightValueForPos(state, world, currentPos, chunk), 0, MAX_LIGHT_LEVEL);
-	}
-
-	private byte getPosOpacity(final BlockPos blockPos, final IBlockState blockState, final Chunk chunk) {
-		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightOpacityForPos(blockState, world, blockPos, chunk), 1, MAX_LIGHT_LEVEL);
+		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightOpacityForPos(blockState, world, blockPos, chunk, facing), 1, MAX_LIGHT_LEVEL);
 	}
 
 	private Chunk getChunk(final BlockPos blockPos) {

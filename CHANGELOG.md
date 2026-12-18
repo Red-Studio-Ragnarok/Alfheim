@@ -21,7 +21,8 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 ### Fixed
 
-- Fixed lighting issues with stairs [#13](https://github.com/Red-Studio-Ragnarok/Alfheim/issues/13)
+- Fixed lighting issues with stairs [#13](https://github.com/Red-Studio-Ragnarok/Alfheim/issues/13) [#116](https://github.com/Red-Studio-Ragnarok/Alfheim/issues/116)
+- Fixed lighting issues with slabs [#116](https://github.com/Red-Studio-Ragnarok/Alfheim/issues/116)
 
 ### Internal
 
