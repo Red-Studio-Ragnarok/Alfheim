@@ -27,7 +27,7 @@ public abstract class BlockSlabMixin extends BlockMixin implements ILitBlock {
 		if (facing.getAxis() != EnumFacing.Axis.Y)
 			return false;
 
-		if (((BlockSlab) (Object) this).isFullCube(blockState))
+		if (blockState.isFullCube())
 			return false;
 
 		return facing == (blockState.getValue(HALF) == TOP ? EnumFacing.DOWN : EnumFacing.UP);

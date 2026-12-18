@@ -17,6 +17,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 - Now requires Red Core 7.1 and up
 - `CAPTURE_FAILEXCEPTION` -> `CAPTURE_FAILHARD` in `BlockMixin` making the Mixin thinner and actually fail at compilation
 - Stopped deduplicating the queues, costed way more than it saved, this should mean a lot of things are faster
+- Switched to non deprecated `BlockState#isFullCube`
 
 ### Fixed
 
