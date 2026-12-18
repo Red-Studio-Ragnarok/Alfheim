@@ -385,7 +385,7 @@ public final class LightingEngine {
 		if (lightType == EnumSkyBlock.SKY)
 			return chunk.canSeeSky(blockPos) ? (byte) EnumSkyBlock.SKY.defaultLightValue : 0;
 
-		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightValueForPos(state, world, blockPos, chunk), 0, MAX_LIGHT_LEVEL);
+		return (byte) ClampUtil.clamp(LightUtil.getLightValueForPos(state, world, blockPos, chunk), 0, MAX_LIGHT_LEVEL);
 	}
 
 	private byte getCrossingOpacity(final BlockPos sourcePos, final IBlockState sourceState, final Chunk sourceChunk, final BlockPos targetPos, final IBlockState targetState, final Chunk targetChunk, final EnumFacing direction, final EnumSkyBlock lightType) {
@@ -504,7 +504,7 @@ public final class LightingEngine {
 		if (getLuminosity(blockState, blockPos, chunk, lightType) >= MAX_LIGHT_LEVEL - 1)
 			return 1;
 
-		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightOpacityForPos(blockState, world, blockPos, chunk, facing), 1, MAX_LIGHT_LEVEL);
+		return (byte) ClampUtil.clamp(LightUtil.getLightOpacityForPos(blockState, world, blockPos, chunk, facing), 1, MAX_LIGHT_LEVEL);
 	}
 
 	private Chunk getChunk(final BlockPos blockPos) {

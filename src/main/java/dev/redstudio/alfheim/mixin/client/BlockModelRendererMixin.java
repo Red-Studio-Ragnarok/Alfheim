@@ -26,7 +26,7 @@ public abstract class BlockModelRendererMixin {
 			require = 0
 	)
 	private int adjustGetLightValue(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos) {
-		return ClampUtil.clampMinFirst(blockState.getLightValue(blockAccess, blockPos) - 1, 0, 15);
+		return ClampUtil.clamp(blockState.getLightValue(blockAccess, blockPos) - 1, 0, 15);
 	}
 
 	/// This fixes [MC-225516](https://bugs.mojang.com/browse/MC-225516) for OptiFine, the original intent was that block that emit lights shouldn't have an ambient occlusion applied to them which is logical.
@@ -38,6 +38,6 @@ public abstract class BlockModelRendererMixin {
 			require = 0
 	)
 	private int adjustGetLightValueOptiFine(final IBlockState blockState, final IBlockAccess blockAccess, final BlockPos blockPos) {
-		return ClampUtil.clampMinFirst(blockState.getLightValue(blockAccess, blockPos) - 1, 0, 15);
+		return ClampUtil.clamp(blockState.getLightValue(blockAccess, blockPos) - 1, 0, 15);
 	}
 }
