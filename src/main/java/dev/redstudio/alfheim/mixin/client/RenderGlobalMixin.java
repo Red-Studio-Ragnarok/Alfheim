@@ -1,7 +1,7 @@
 package dev.redstudio.alfheim.mixin.client;
 
 import dev.redstudio.alfheim.api.ILightUpdatesProcessor;
-import dev.redstudio.alfheim.utils.DeduplicatedLongQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +26,7 @@ import static net.minecraft.util.math.BlockPos.*;
 public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 
 	@Unique
-	private final DeduplicatedLongQueue alfheim$lightUpdatesQueue = new DeduplicatedLongQueue(8192);
+	private final LongArrayFIFOQueue alfheim$lightUpdatesQueue = new LongArrayFIFOQueue();
 
 	@Shadow
 	private ChunkRenderDispatcher renderDispatcher;
@@ -35,7 +35,7 @@ public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 	protected abstract void markBlocksForUpdate(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, boolean updateImmediately);
 
 	/// @author Luna Mira Lage (Desoroxxx)
-	/// @reason Use a deduplicated long queue instead of a set
+	/// @reason Use a [LongArrayFIFOQueue] instead of a [Set]
 	/// @since 1.5
 	@Overwrite
 	public void notifyLightSet(final BlockPos blockPos) {
@@ -52,7 +52,7 @@ public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 
 	/// Fixes [MC-80966](https://bugs.mojang.com/browse/MC-80966) by not checking if the chunk is empty or not.
 	///
-	/// It also improves performance by using a [DeduplicatedLongQueue] instead of a set.
+	/// It also improves performance by using a [LongArrayFIFOQueue] instead of a [Set].
 	/// This removes the need to use an expensive iterator.
 	/// It also reduces memory usage and GC pressure by using long primitives instead of a [BlockPos] object.
 	///
@@ -65,7 +65,7 @@ public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 			return;
 
 		while (!alfheim$lightUpdatesQueue.isEmpty()) {
-			final long longPos = alfheim$lightUpdatesQueue.dequeue();
+			final long longPos = alfheim$lightUpdatesQueue.dequeueLong();
 
 			final int x = (int) (longPos << 64 - X_SHIFT - NUM_X_BITS >> 64 - NUM_X_BITS);
 			final int y = (int) (longPos << 64 - Y_SHIFT - NUM_Y_BITS >> 64 - NUM_Y_BITS);
@@ -73,7 +73,5 @@ public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 
 			markBlocksForUpdate(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1, false);
 		}
-
-		alfheim$lightUpdatesQueue.newDeduplicationSet();
 	}
 }

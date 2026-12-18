@@ -21,7 +21,6 @@ For example the lighting engine deduplicates the lighting updates, meaning that 
 
 There is also client side optimizations, [Phosphor]/[Hesperus] unnecessarily forces lights to be updated before each frame which Alfheim doesn't.
 On the same note, Alfheim also stop processing light updates when the game is paused.
-The processing of light updates is also much faster by using the same high speed deduplicated queue as the lighting engine.
 
 There is probably a lot more optimizations that I haven't listed here, but these are great examples.
 

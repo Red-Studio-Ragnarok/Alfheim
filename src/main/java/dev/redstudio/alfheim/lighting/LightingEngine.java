@@ -1,8 +1,8 @@
 package dev.redstudio.alfheim.lighting;
 
 import dev.redstudio.alfheim.api.IChunkLightingData;
-import dev.redstudio.alfheim.utils.DeduplicatedLongQueue;
 import dev.redstudio.redcore.math.ClampUtil;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.profiler.Profiler;
@@ -38,16 +38,16 @@ public final class LightingEngine {
 	private final Profiler profiler;
 
 	// Layout of longs: [padding(4)] [y(8)] [x(26)] [z(26)]
-	private final DeduplicatedLongQueue[] lightUpdateQueues = new DeduplicatedLongQueue[EnumSkyBlock.values().length];
+	private final LongArrayFIFOQueue[] lightUpdateQueues = new LongArrayFIFOQueue[EnumSkyBlock.values().length];
 
 	// Layout of longs: see above
-	private final DeduplicatedLongQueue[] darkeningQueues = new DeduplicatedLongQueue[MAX_LIGHT_LEVEL + 1];
-	private final DeduplicatedLongQueue[] brighteningQueues = new DeduplicatedLongQueue[MAX_LIGHT_LEVEL + 1];
+	private final LongArrayFIFOQueue[] darkeningQueues = new LongArrayFIFOQueue[MAX_LIGHT_LEVEL + 1];
+	private final LongArrayFIFOQueue[] brighteningQueues = new LongArrayFIFOQueue[MAX_LIGHT_LEVEL + 1];
 
 	// Layout of longs: [newLight(4)] [pos(60)]
-	private final DeduplicatedLongQueue initialBrightenings;
+	private final LongArrayFIFOQueue initialBrightenings;
 	// Layout of longs: [padding(4)] [pos(60)]
-	private final DeduplicatedLongQueue initialDarkenings;
+	private final LongArrayFIFOQueue initialDarkenings;
 
 	private boolean updating = false;
 
@@ -100,7 +100,7 @@ public final class LightingEngine {
 	private boolean isNeighborDataValid = false;
 
 	private final NeighborInfo[] neighborInfos = new NeighborInfo[6];
-	private DeduplicatedLongQueue currentQueue;
+	private LongArrayFIFOQueue currentQueue;
 
 	private final ReentrantLock lock = new ReentrantLock();
 
@@ -108,17 +108,17 @@ public final class LightingEngine {
 		this.world = world;
 		profiler = world.profiler;
 
-		initialBrightenings = new DeduplicatedLongQueue(16384);
-		initialDarkenings = new DeduplicatedLongQueue(16384);
+		initialBrightenings = new LongArrayFIFOQueue();
+		initialDarkenings = new LongArrayFIFOQueue();
 
 		for (int i = 0; i < EnumSkyBlock.values().length; ++i)
-			lightUpdateQueues[i] = new DeduplicatedLongQueue(16384);
+			lightUpdateQueues[i] = new LongArrayFIFOQueue();
 
 		for (int i = 0; i < darkeningQueues.length; ++i)
-			darkeningQueues[i] = new DeduplicatedLongQueue(16384);
+			darkeningQueues[i] = new LongArrayFIFOQueue();
 
 		for (int i = 0; i < brighteningQueues.length; ++i)
-			brighteningQueues[i] = new DeduplicatedLongQueue(16384);
+			brighteningQueues[i] = new LongArrayFIFOQueue();
 
 		for (int i = 0; i < neighborInfos.length; ++i)
 			neighborInfos[i] = new NeighborInfo();
@@ -160,7 +160,7 @@ public final class LightingEngine {
 		if (world.isRemote && !isCallingFromMainThread())
 			return;
 
-		final DeduplicatedLongQueue queue = lightUpdateQueues[lightType.ordinal()];
+		final LongArrayFIFOQueue queue = lightUpdateQueues[lightType.ordinal()];
 
 		// Quickly check if the queue is empty before we acquire a more expensive lock.
 		if (queue.isEmpty())
@@ -208,7 +208,7 @@ public final class LightingEngine {
 		lock.lock();
 	}
 
-	private void processLightUpdatesForTypeInner(final EnumSkyBlock lightType, final DeduplicatedLongQueue queue) {
+	private void processLightUpdatesForTypeInner(final EnumSkyBlock lightType, final LongArrayFIFOQueue queue) {
 		// Avoid nested calls
 		if (updating)
 			throw new IllegalStateException("Already processing updates!");
@@ -218,9 +218,6 @@ public final class LightingEngine {
 		currentChunkIdentifier = -1; // Reset chunk cache
 
 		currentQueue = queue;
-
-		if (currentQueue != null)
-			currentQueue.newDeduplicationSet();
 
 		profiler.startSection("prepare");
 
@@ -243,9 +240,6 @@ public final class LightingEngine {
 
 		currentQueue = initialBrightenings;
 
-		if (currentQueue != null)
-			currentQueue.newDeduplicationSet();
-
 		while (nextItem()) {
 			final byte newLight = (byte) (currentData >> S_L & M_L);
 
@@ -256,9 +250,6 @@ public final class LightingEngine {
 		profiler.endStartSection("enqueueDarkening");
 
 		currentQueue = initialDarkenings;
-
-		if (currentQueue != null)
-			currentQueue.newDeduplicationSet();
 
 		while (nextItem()) {
 			final byte oldLight = getCursorCachedLight(lightType);
@@ -273,8 +264,6 @@ public final class LightingEngine {
 		for (byte currentLight = MAX_LIGHT_LEVEL; currentLight >= 0; --currentLight) {
 			currentQueue = darkeningQueues[currentLight];
 
-			if (currentQueue != null)
-				currentQueue.newDeduplicationSet();
 
 			while (nextItem()) {
 				// Don't darken if we got brighter due to some other change
@@ -327,9 +316,6 @@ public final class LightingEngine {
 			}
 
 			currentQueue = brighteningQueues[currentLight];
-
-			if (currentQueue != null)
-				currentQueue.newDeduplicationSet();
 
 			while (nextItem()) {
 				final byte oldLight = getCursorCachedLight(lightType);
@@ -486,7 +472,7 @@ public final class LightingEngine {
 			return false;
 		}
 
-		currentData = currentQueue.dequeue();
+		currentData = currentQueue.dequeueLong();
 		isNeighborDataValid = false;
 
 		decodeWorldCoord(currentPos, currentData);
@@ -508,7 +494,7 @@ public final class LightingEngine {
 	/// Calculates the luminosity for [#currentPos], taking into account the light type
 	private byte getCursorLuminosity(final IBlockState state, final EnumSkyBlock lightType, final Chunk chunk) {
 		if (lightType == EnumSkyBlock.SKY)
-            return currentChunk.canSeeSky(currentPos) ? (byte) EnumSkyBlock.SKY.defaultLightValue : 0;
+			return currentChunk.canSeeSky(currentPos) ? (byte) EnumSkyBlock.SKY.defaultLightValue : 0;
 
 		return (byte) ClampUtil.clampMinFirst(LightUtil.getLightValueForPos(state, world, currentPos, chunk), 0, MAX_LIGHT_LEVEL);
 	}
