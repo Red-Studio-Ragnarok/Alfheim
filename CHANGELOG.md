@@ -7,6 +7,11 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 ## [Unreleased](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.7..main)
 
+### Internal
+
+- Updated dependencies:
+    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.8
+
 ## [1.7](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.6..1.7) - 2026-12-18
 
 ### Added
