@@ -7,10 +7,7 @@ import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -25,14 +22,11 @@ import static net.minecraft.util.math.BlockPos.*;
 @Mixin(RenderGlobal.class)
 public abstract class RenderGlobalMixin implements ILightUpdatesProcessor {
 
-	@Unique
-	private final LongArrayFIFOQueue alfheim$lightUpdatesQueue = new LongArrayFIFOQueue();
+	@Unique private final LongArrayFIFOQueue alfheim$lightUpdatesQueue = new LongArrayFIFOQueue();
 
-	@Shadow
-	private ChunkRenderDispatcher renderDispatcher;
+	@Shadow private ChunkRenderDispatcher renderDispatcher;
 
-	@Shadow
-	protected abstract void markBlocksForUpdate(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, boolean updateImmediately);
+	@Shadow protected abstract void markBlocksForUpdate(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, boolean updateImmediately);
 
 	/// @author Luna Mira Lage (Desoroxxx)
 	/// @reason Use a [LongArrayFIFOQueue] instead of a [Set]

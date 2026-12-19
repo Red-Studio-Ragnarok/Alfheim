@@ -3,9 +3,7 @@ package dev.redstudio.alfheim.mixin;
 import dev.redstudio.alfheim.Alfheim;
 import dev.redstudio.alfheim.api.IChunkLightingData;
 import dev.redstudio.alfheim.api.ILightingEngineProvider;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
-import net.minecraft.nbt.NBTTagShort;
+import net.minecraft.nbt.*;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.AnvilChunkLoader;
@@ -24,8 +22,7 @@ import static dev.redstudio.alfheim.ProjectConstants.LOGGER;
 @Mixin(AnvilChunkLoader.class)
 public abstract class AnvilChunkLoaderMixin {
 
-	@Unique
-	private static final String NEIGHBOR_LIGHT_CHECKS_KEY = "NeighborLightChecks";
+	@Unique private static final String NEIGHBOR_LIGHT_CHECKS_KEY = "NeighborLightChecks";
 
 	/// Injects into the head of saveChunk() to forcefully process all pending light updates. Fail-safe.
 	///

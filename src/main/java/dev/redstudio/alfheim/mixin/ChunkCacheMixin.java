@@ -8,17 +8,15 @@ import net.minecraft.world.ChunkCache;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.*;
 
 /// @author Luna Mira Lage (Desoroxxx)
 /// @since 1.0
 @Mixin(ChunkCache.class)
 public abstract class ChunkCacheMixin implements ILightLevelProvider {
 
-	@SideOnly(Side.CLIENT)
 	@Shadow
+	@SideOnly(Side.CLIENT)
 	public abstract int getLightFor(final EnumSkyBlock lightType, final BlockPos blockPos);
 
 	@Shadow

@@ -15,7 +15,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 - Dependency requirements are now automatically updated by Gradle
 - Updated dependencies:
-    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.8
+  - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.8
 
 ## [1.7](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.6..1.7) - 2026-12-18
 
@@ -38,19 +38,18 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 ### Internal
 
-
 - Updated `gradle.properties` to enable configuration cache and make use of compact object headers (also stopped using ZGC)
 - Added `gradlew`, and `gradle.bat` to `idea` excluded dirs
 - Switched to `IMixinConnector` for mixin loading and blocking
 - Move to non deprecated clamp from Red Core
 - Updated dependencies:
-    - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 6.1.2
-    - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
-    - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 9.8.3
-    - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.6
-    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.7
-    - Updated to [Red Core](https://www.curseforge.com/minecraft/mc-mods/red-core) 0.7.1
-    - Updated to [Gradle](https://gradle.org) 9.9.4
+  - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 6.1.2
+  - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.4.1
+  - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 9.8.3
+  - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.6
+  - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.7
+  - Updated to [Red Core](https://www.curseforge.com/minecraft/mc-mods/red-core) 0.7.1
+  - Updated to [Gradle](https://gradle.org) 9.9.4
 
 ## [1.6](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.5..1.6) - 2025-06-23
 
@@ -77,13 +76,13 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 - Update to use Gradle best practices
 - Remove `@version` tag from classes
 - Updated dependencies:
-    - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 5.6.6
-    - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.1.10
-    - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 8.14
-    - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 1.4.5
-    - Updated to [foojay-resolver](https://github.com/gradle/foojay-toolchains) 1.0.0
-    - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.6
-    - Updated to [Gradle](https://gradle.org) 8.14.2
+  - Updated to [gradle-buildconfig-plugin](https://github.com/gmazzo/gradle-buildconfig-plugin) 5.6.6
+  - Updated to [gradle-idea-ext-plugin](https://github.com/JetBrains/gradle-idea-ext-plugin) 1.1.10
+  - Updated to [io.freefair.lombok](https://plugins.gradle.org/plugin/io.freefair.lombok) 8.14
+  - Updated to [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 1.4.5
+  - Updated to [foojay-resolver](https://github.com/gradle/foojay-toolchains) 1.0.0
+  - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.6
+  - Updated to [Gradle](https://gradle.org) 8.14.2
 
 ## [1.5](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.4...1.5) - 2025-02-11
 
@@ -92,7 +91,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 - `DeduplicatedLongQueue` now creates a new deduplication set instead of clearing it
 - Improved client light processing performance by using a `DeduplicatedLongQueue` instead of a `Set` of `BlockPos` objects
 - Updated dependencies:
-    - Requires Red Core 0.6 and up
+  - Requires Red Core 0.6 and up
 
 ### Fixed
 
@@ -115,7 +114,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 - Overwrites now do not enforce the scope of methods to prevent crashes, using `conformVisibility` option instead
 - Updated dependencies:
-    - Requires MixinBooter 8.8 and up
+  - Requires MixinBooter 8.8 and up
 - Simplified Cubic Chunks detection logic
 
 ### Fixed
@@ -183,6 +182,7 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 ## [1.1](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.0.2...1.1) - 2023-11-18
 
 #### Now depends on Red Core 0.5
+
 #### Now depends on MixinBooter 8.6
 
 ### Changed

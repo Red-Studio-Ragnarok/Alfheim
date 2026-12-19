@@ -153,7 +153,7 @@ tasks {
 idea {
 	module {
 		inheritOutputDirs = true
-		excludeDirs.addAll(setOf(".github", ".gradle", ".idea", "build", "gradle", "run", "gradlew", "gradlew.bat").map(::file))
+		excludeDirs.addAll(setOf(".github", ".gradle", ".idea", "build", "gradle", "run", "gradlew", "gradlew.bat", "flake.lock").map(::file))
 	}
 
 	project {

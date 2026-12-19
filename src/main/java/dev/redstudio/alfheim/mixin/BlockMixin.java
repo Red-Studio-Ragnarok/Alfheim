@@ -2,9 +2,7 @@ package dev.redstudio.alfheim.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import dev.redstudio.alfheim.api.ILightInfoProvider;
-import dev.redstudio.alfheim.api.ILightLevelProvider;
-import dev.redstudio.alfheim.api.ILitBlock;
+import dev.redstudio.alfheim.api.*;
 import dev.redstudio.redcore.math.ClampUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
@@ -16,9 +14,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fluids.BlockFluidBase;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,7 +38,7 @@ public abstract class BlockMixin implements ILitBlock {
 	}
 
 	@Inject(method = "registerBlocks", at = @At(value = "FIELD", target = "Lnet/minecraft/block/Block;useNeighborBrightness:Z", ordinal = 1, shift = At.Shift.BEFORE), locals = LocalCapture.CAPTURE_FAILHARD)
-	private static void checkForLiquid(final CallbackInfo callbackInfo, @Local(ordinal = 15) final Block block, @Local(ordinal = 0) LocalBooleanRef flag) {
+	private static void checkForLiquid(final CallbackInfo callbackInfo, @Local(ordinal = 15) final Block block, @Local(ordinal = 0) final LocalBooleanRef flag) {
 		boolean result = flag.get();
 
 		result |= block instanceof BlockFluidBase;
@@ -75,7 +71,7 @@ public abstract class BlockMixin implements ILitBlock {
 		if (!blockState.useNeighborBrightness())
 			return lightLevel;
 
-		for (EnumFacing facing : EnumFacing.VALUES) {
+		for (final EnumFacing facing : EnumFacing.VALUES) {
 			if (((ILightInfoProvider) blockState).alfheim$useNeighborBrightness(facing, blockAccess, blockPos)) {
 				int opacity = ((ILightInfoProvider) blockState).alfheim$getLightOpacity(facing, blockAccess, blockPos);
 				final int neighborLightLevel = ((ILightLevelProvider) blockAccess).alfheim$getLight(lightType, blockPos.offset(facing));

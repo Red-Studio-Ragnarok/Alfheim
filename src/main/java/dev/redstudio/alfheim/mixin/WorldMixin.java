@@ -1,8 +1,6 @@
 package dev.redstudio.alfheim.mixin;
 
-import dev.redstudio.alfheim.api.ILightInfoProvider;
-import dev.redstudio.alfheim.api.ILightLevelProvider;
-import dev.redstudio.alfheim.api.ILightingEngineProvider;
+import dev.redstudio.alfheim.api.*;
 import dev.redstudio.alfheim.lighting.LightingEngine;
 import lombok.Getter;
 import net.minecraft.block.state.IBlockState;
@@ -11,10 +9,7 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 
 /// @author Luna Mira Lage (Desoroxxx)
 /// @author Angeline (@jellysquid)
@@ -22,12 +17,9 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(World.class)
 public abstract class WorldMixin implements ILightingEngineProvider, ILightLevelProvider {
 
-	@Unique
-	@Getter(lazy = true, onMethod_ = {@Override})
-	private final LightingEngine alfheim$lightingEngine = new LightingEngine((World) (Object) this);
+	@Unique @Getter(lazy = true, onMethod_ = {@Override}) private final LightingEngine alfheim$lightingEngine = new LightingEngine((World) (Object) this);
 
-	@Shadow
-	private int skylightSubtracted;
+	@Shadow private int skylightSubtracted;
 
 	@Shadow
 	public abstract int getLightFor(final EnumSkyBlock lightType, final BlockPos blockPos);

@@ -15,10 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -32,38 +29,22 @@ import static dev.redstudio.alfheim.Alfheim.FLAG_COUNT;
 @Mixin(Chunk.class)
 public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineProvider {
 
-	@Final
-	@Shadow
-	private boolean[] updateSkylightColumns;
+	@Final @Shadow private boolean[] updateSkylightColumns;
 
-	@Shadow
-	private boolean dirty;
-	@Shadow
-	private boolean isTerrainPopulated;
-	@Shadow
-	private boolean isGapLightingUpdated;
+	@Shadow private boolean dirty;
+	@Shadow private boolean isTerrainPopulated;
+	@Shadow private boolean isGapLightingUpdated;
 
-	@Final
-	@Shadow
-	public int x;
-	@Final
-	@Shadow
-	public int z;
+	@Final @Shadow public int x;
+	@Final @Shadow public int z;
 
-	@Shadow
-	@Final
-	private int[] heightMap;
+	@Shadow @Final private int[] heightMap;
 
-	@Shadow
-	private int heightMapMinimum;
+	@Shadow private int heightMapMinimum;
 
-	@Shadow
-	@Final
-	private World world;
+	@Shadow @Final private World world;
 
-	@Shadow
-	@Final
-	private ExtendedBlockStorage[] storageArrays;
+	@Shadow @Final private ExtendedBlockStorage[] storageArrays;
 
 	@Shadow
 	protected abstract int getBlockLightOpacity(final int x, final int y, final int z);
@@ -77,20 +58,15 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 	@Shadow
 	public abstract int getHeightValue(final int x, final int z);
 
-	@Unique
-	private static final EnumFacing[] ENUM_FACING_HORIZONTAL = EnumFacing.Plane.HORIZONTAL.facings();
+	@Unique private static final EnumFacing[] ENUM_FACING_HORIZONTAL = EnumFacing.Plane.HORIZONTAL.facings();
 
-	@Unique
-	private static final EnumSkyBlock[] ENUM_SKY_BLOCK_VALUES = EnumSkyBlock.values();
+	@Unique private static final EnumSkyBlock[] ENUM_SKY_BLOCK_VALUES = EnumSkyBlock.values();
 
-	@Unique
-	private static final EnumFacing.AxisDirection[] ENUM_AXIS_DIRECTION_VALUES = EnumFacing.AxisDirection.values();
+	@Unique private static final EnumFacing.AxisDirection[] ENUM_AXIS_DIRECTION_VALUES = EnumFacing.AxisDirection.values();
 
-	@Unique
-	private boolean alfheim$isLightInitialized;
+	@Unique private boolean alfheim$isLightInitialized;
 
-	@Unique
-	private short[] alfheim$neighborLightChecks;
+	@Unique private short[] alfheim$neighborLightChecks;
 
 	@Unique
 	@Getter(onMethod_ = {@Override})
@@ -159,7 +135,7 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 	/// @author Angeline (@jellysquid)
 	@Overwrite
 	private void relightBlock(final int x, final int y, final int z) {
-		int heightMapY = heightMap[z << 4 | x] & 255;
+		final int heightMapY = heightMap[z << 4 | x] & 255;
 		int newHeightMapY = Math.max(y, heightMapY);
 
 		while (newHeightMapY > 0 && getBlockLightOpacity(x, newHeightMapY - 1, z) == 0)
@@ -492,7 +468,7 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 					continue;
 				}
 
-				int yBase = i * 16;
+				final int yBase = i * 16;
 
 				for (int y = 0; y < 16; y++) {
 					for (int z = 0; z < 16; z++) {
@@ -620,4 +596,3 @@ public abstract class ChunkMixin implements IChunkLightingData, ILightingEngineP
 		}
 	}
 }
-

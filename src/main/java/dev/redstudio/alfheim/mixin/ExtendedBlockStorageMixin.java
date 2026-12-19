@@ -2,10 +2,7 @@ package dev.redstudio.alfheim.mixin;
 
 import net.minecraft.world.chunk.NibbleArray;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 
 /// @author Luna Mira Lage (Desoroxxx)
 /// @author Angeline (@jellysquid)
@@ -13,16 +10,12 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(ExtendedBlockStorage.class)
 public abstract class ExtendedBlockStorageMixin {
 
-	@Shadow
-	private int blockRefCount;
+	@Shadow private int blockRefCount;
 
-	@Shadow
-	private NibbleArray blockLight;
-	@Shadow
-	private NibbleArray skyLight;
+	@Shadow private NibbleArray blockLight;
+	@Shadow private NibbleArray skyLight;
 
-	@Unique
-	private int alfheim$lightRefCount = -1;
+	@Unique private int alfheim$lightRefCount = -1;
 
 	/// @reason Reset [#alfheim$lightRefCount] on call
 	/// @author Angeline (@jellysquid)
