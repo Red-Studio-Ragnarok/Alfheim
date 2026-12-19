@@ -23,7 +23,7 @@ import static dev.redstudio.alfheim.ProjectConstants.*;
 ///
 /// @author Luna Mira Lage (Desoroxxx)
 /// @since 1.0
-@Mod(modid = ID, version = VERSION, updateJSON = "https://forge.curseupdate.com/910715/" + ID, useMetadata = true, dependencies = "required-after:mixinbooter@[12.6,);required-after:redcore@[0.7.1,);")
+@Mod(modid = ID, version = VERSION, updateJSON = "https://forge.curseupdate.com/910715/" + ID, useMetadata = true, dependencies = "required-after:mixinbooter@[" + MIXIN_BOOTER_VERSION + ",);required-after:redcore@["+ RED_CORE_VERSION +",);")
 public final class Alfheim implements IMixinConnector {
 
 	// TODO: Separate bugfixes and lighting engine

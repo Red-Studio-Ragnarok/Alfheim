@@ -7,8 +7,13 @@ and this project adheres to [Ragnarök Versioning](https://github.com/Red-Studio
 
 ## [Unreleased](https://github.com/Red-Studio-Ragnarok/Alfheim/compare/1.7..main)
 
+### Changed
+
+- Now requires MixinBooter 12.8 and up
+
 ### Internal
 
+- Dependency requirements are now automatically updated by Gradle
 - Updated dependencies:
     - Updated to [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 12.8
 
